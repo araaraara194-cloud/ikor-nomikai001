@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>イコロ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yusei+Magic&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 居酒屋のテーブルで、乾杯のあとに始まる遊び
+   IDEA: 提灯の明かりの下、壁に貼られた写真とお品書きの札みたいに、あだ名がたまっていく
+   PICTURE: 生成りの紙に写真を貼り、マーカーで書いたアイヌ語のあだ名カード
+   COLOUR/TYPE: こげ茶の地・提灯の朱・ビールの金・生成りの紙／Dela Gothic One（見出し）＋Yusei Magic（あだ名）＋Zen Maru Gothic（本文）
+   LAYOUT: 提灯の下に題名 → 1人ずつ入力 → 伝票みたいな3案 → 貼り出されたアルバム */
+:root{color-scheme:dark;--bg:#1c110b;--wood:#2a1a11;--line:#4a3222;--ink:#fff3dc;--soft:#d6bfa0;--red:#e2452b;--gold:#f4b63f;--paper:#fff4de;--pink:#2b1d14}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.75 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip;
+ background:radial-gradient(70% 40% at 50% 0%,rgba(226,69,43,.28),transparent 70%),radial-gradient(50% 30% at 15% 8%,rgba(244,182,63,.16),transparent 70%),radial-gradient(50% 30% at 85% 8%,rgba(244,182,63,.16),transparent 70%),var(--bg);background-attachment:fixed}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:780px;margin:0 auto;padding:0 max(4vw,16px) 60px}
+header{position:relative;text-align:center;padding:96px 0 6px}
+.lan{position:absolute;top:0;width:54px;height:76px;transform-origin:50% -20px;animation:sw 3.2s ease-in-out infinite alternate}
+.lan.l{left:max(4%,6px)}.lan.r{right:max(4%,6px);animation-delay:-1.6s}
+.lan::before{content:"";position:absolute;left:50%;top:-30px;width:2px;height:30px;background:#6b4a33}
+.lan i{position:absolute;inset:8px 0;border-radius:46%;background:radial-gradient(circle at 50% 40%,#ffb27a,#e2452b 55%,#a5241a);box-shadow:0 0 34px 8px rgba(226,69,43,.45),inset 0 0 0 1px rgba(0,0,0,.15)}
+.lan i::after{content:"";position:absolute;inset:0;border-radius:46%;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(80,15,10,.35) 9px 10px)}
+.lan::after{content:"";position:absolute;left:12px;right:12px;top:0;height:9px;border-radius:3px;background:#2a1a11;box-shadow:0 67px 0 #2a1a11}
+.lan b{position:absolute;inset:0;display:grid;place-items:center;font:400 18px "Dela Gothic One",sans-serif;color:#fff3dc;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+@keyframes sw{from{rotate:-6deg}to{rotate:6deg}}
+h1{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:clamp(52px,13vw,84px);letter-spacing:.08em;margin:0;line-height:1;color:var(--gold);text-shadow:0 0 28px rgba(244,182,63,.35),3px 3px 0 #7a2416}
+.sub{color:var(--soft);font-size:13px;letter-spacing:.3em;margin:10px 0 0}
+.lead{font-family:"Dela Gothic One",sans-serif;font-size:clamp(20px,5vw,26px);margin:22px 0 0;text-align:center;line-height:1.5}
+.lead em{font-style:normal;color:var(--gold)}
+h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:clamp(22px,5vw,28px);margin:0 0 8px;line-height:1.3}
+.panel{background:linear-gradient(180deg,#33211560,#2a1a11);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,4vw,26px);margin-top:22px;box-shadow:0 18px 40px -20px rgba(0,0,0,.7)}
+label.f{display:block;font-size:14px;font-weight:700;color:var(--gold);margin:16px 0 6px}
+input[type=text],textarea{width:100%;font-size:16px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#160d08;color:var(--ink)}
+textarea{min-height:60px;resize:vertical;line-height:1.6}
+::placeholder{color:#8a7560}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.btn{min-height:56px;padding:0 30px;border-radius:999px;border:0;background:var(--red);color:#fff;font:400 18px "Dela Gothic One",sans-serif;letter-spacing:.04em;cursor:pointer;box-shadow:0 5px 0 #8f2416,0 0 26px -4px rgba(226,69,43,.7);transition:translate .15s,box-shadow .15s}
+.btn:active{translate:0 4px;box-shadow:0 1px 0 #8f2416}.btn:disabled{opacity:.6;cursor:wait}
+.ghost{min-height:46px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:#160d08;font-weight:700;cursor:pointer}
+.ghost:hover{border-color:var(--gold)}
+.msg{font-size:14px;color:var(--soft);min-height:1.2em}
+.shot{position:relative;display:grid;place-items:center;aspect-ratio:1;width:min(100%,280px);margin:4px auto 0;padding:12px 12px 44px;background:var(--paper);border-radius:6px;cursor:pointer;color:#7a5a3c;text-align:center;rotate:-2deg;box-shadow:0 14px 30px -12px rgba(0,0,0,.8);font-weight:700}
+.shot::before{content:"";position:absolute;top:-10px;left:50%;width:84px;height:22px;translate:-50% 0;rotate:3deg;background:rgba(244,182,63,.6)}
+.shot span{position:absolute;inset:12px 12px 44px;display:grid;place-items:center;background:#e8dcc4;border-radius:2px;overflow:hidden}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot b{display:block;font-size:44px;line-height:1.1}
+.shot input{position:absolute;width:1px;height:1px;opacity:0}
+.fld{display:flex;gap:8px;align-items:flex-start}.fld textarea{flex:1}
+.mic{min-width:52px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:#160d08;cursor:pointer;font-size:20px}
+.mic[aria-pressed=true]{border-color:var(--red);background:#3a160e}
+.cands{display:grid;gap:14px;margin-top:16px}
+.cand{position:relative;display:block;width:100%;text-align:left;background:var(--paper);color:#2b1d14;border:0;border-radius:6px;padding:18px 20px 16px;cursor:pointer;box-shadow:0 10px 24px -14px rgba(0,0,0,.9);transition:rotate .2s,translate .2s}
+.cand:nth-child(odd){rotate:-.8deg}.cand:nth-child(even){rotate:.8deg}
+.cand:hover,.cand:focus-visible{rotate:0deg;translate:0 -3px}
+.cand::after{content:"これにする！";position:absolute;right:14px;top:14px;font:400 12px "Dela Gothic One",sans-serif;color:#fff;background:var(--red);padding:4px 10px;border-radius:999px}
+.cand b{display:block;font-family:"Yusei Magic",sans-serif;font-weight:400;font-size:36px;line-height:1.25;color:#b1301c;padding-right:96px}
+.cand .pp{display:block;color:#8a5a2c;font-size:14px;font-weight:700;margin-top:2px}
+.cand span{display:block;margin-top:6px;font-size:16px}
+.ahead{text-align:center;margin-top:30px}
+.ahead small{color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:22px 18px;margin-top:20px}
+.card{position:relative;background:var(--paper);color:#2b1d14;border-radius:6px;padding:10px 10px 14px;box-shadow:0 14px 28px -14px rgba(0,0,0,.9)}
+.card:nth-child(3n+1){rotate:-1.6deg}.card:nth-child(3n+2){rotate:1.2deg}.card:nth-child(3n){rotate:-.6deg}
+.card::before{content:"";position:absolute;top:-9px;left:50%;width:70px;height:20px;translate:-50% 0;rotate:-3deg;background:rgba(244,182,63,.6)}
+.card img,.card .noimg{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#e8dcc4;border-radius:2px}
+.card .in{padding:10px 4px 0}
+.card .who{font-size:13px;font-weight:700;color:#8a5a2c}
+.card .nk{font-family:"Yusei Magic",sans-serif;font-size:30px;line-height:1.25;color:#b1301c}
+.card .pp{font-size:13px;font-weight:700;color:#8a5a2c}
+.card .rs{font-size:14px;margin-top:4px}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.words span{background:var(--wood);border:2px solid var(--line);border-radius:999px;padding:4px 14px;font-size:14px}.words span b{font-family:"Yusei Magic",sans-serif;font-weight:400;font-size:18px;margin-right:6px;color:var(--gold)}
+.past{display:grid;gap:10px;margin-top:12px}
+.pa{display:flex;justify-content:space-between;gap:12px;align-items:center;width:100%;text-align:left;background:var(--wood);border:2px solid var(--line);border-radius:16px;padding:12px 16px;cursor:pointer;min-height:58px;font-weight:700}
+.pa:hover{border-color:var(--gold)}
+.pa small{color:var(--soft);font-weight:500}
+.note{font-size:12px;color:#9c8468;margin-top:40px;line-height:1.8}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+ <header>
+  <div class="lan l" aria-hidden="true"><i></i><b>宝</b></div><div class="lan r" aria-hidden="true"><i></i><b>名</b></div>
+  <h1>イコロ</h1>
+  <p class="sub">ikor ＝ アイヌ語で「宝」</p>
+ </header>
+
+ <section id="vHome">
+  <p class="lead">乾杯のあとは、<br><em>アイヌ語</em>であだ名をつけよう。</p>
+  <div class="panel">
+   <label class="f" for="pTitle">今日の飲み会</label>
+   <input type="text" id="pTitle" placeholder="例：ゼミの忘年会" autocomplete="off">
+   <div class="row"><button class="btn" id="bStart" type="button">乾杯してはじめる 🍻</button></div>
+  </div>
+  <div id="pastBox" hidden><h2 style="margin-top:32px">これまでのアルバム</h2><div class="past" id="past"></div></div>
+ </section>
+
+ <section id="vPerson" hidden>
+  <div class="panel">
+   <h2 id="pHead">ひとりめ</h2>
+   <label class="shot" id="shot"><input type="file" id="pPhoto" accept="image/*"><span id="shotTxt"><b>📷</b>思い出の写真を撮ろう</span></label>
+   <label class="f" for="pName">呼び名</label>
+   <input type="text" id="pName" placeholder="例：たける" autocomplete="off">
+   <label class="f" for="pQ1">この人といえば？</label>
+   <div class="fld"><textarea id="pQ1" placeholder="例：いつも最後まで残ってる"></textarea><button class="mic" type="button" data-t="pQ1" aria-pressed="false" aria-label="声で入れる" hidden>🎤</button></div>
+   <label class="f" for="pQ2">この人の癖は？</label>
+   <div class="fld"><textarea id="pQ2" placeholder="例：笑うとき手をたたく"></textarea><button class="mic" type="button" data-t="pQ2" aria-pressed="false" aria-label="声で入れる" hidden>🎤</button></div>
+   <label class="f" for="pQ3">最近のやらかしは？（なくてもOK）</label>
+   <div class="fld"><textarea id="pQ3" placeholder="例：終電を逃して友だちの家に泊まった"></textarea><button class="mic" type="button" data-t="pQ3" aria-pressed="false" aria-label="声で入れる" hidden>🎤</button></div>
+   <div class="row"><button class="btn" id="bGen" type="button">あだ名をつける！</button><button class="ghost" id="bToAlbum" type="button">アルバムを見る</button></div>
+   <p class="msg" id="pMsg" aria-live="polite"></p>
+  </div>
+ </section>
+
+ <section id="vPick" hidden>
+  <div class="panel">
+   <h2 id="kHead"></h2>
+   <div class="cands" id="cands"></div>
+   <div class="row"><button class="ghost" id="bRegen" type="button">つけ直す</button><button class="ghost" id="bBack" type="button">戻る</button></div>
+   <p class="msg" id="kMsg" aria-live="polite"></p>
+  </div>
+ </section>
+
+ <section id="vAlbum" hidden>
+  <div class="ahead"><div><h2 id="aTitle"></h2><small id="aDate"></small></div></div>
+  <div class="grid" id="grid"></div>
+  <div id="aWords"></div>
+  <div class="row"><button class="btn" id="bNext" type="button">次の人いこ！</button><button class="ghost" id="bImg" type="button">画像で保存</button><button class="ghost" id="bHome" type="button">おわる</button></div>
+  <p class="msg" id="aMsg" aria-live="polite"></p>
+ </section>
+
+ <p class="note">あだ名は「石狩川 単語リスト」（公益財団法人アイヌ文化振興・研究推進機構）の言葉だけを使っています。アイヌ民族の伝統的な名付けとは別物です。あだ名は単語の意味と入力した言葉の重なりから選んでいます。アルバムと写真は、この端末のブラウザの中だけに保存されます。</p>
+</main>
+
+<script>
+{
+const ADJ=[{"id": "pon", "k": "ポン", "l": "pon", "m": "小さい", "t": ["小柄", "かわいい", "末っ子"]}, {"id": "poro", "k": "ポロ", "l": "poro", "m": "大きい", "t": ["大柄", "器が大きい", "頼れる"]}, {"id": "pirka", "k": "ピリカ", "l": "pirka", "m": "よい・美しい", "t": ["優しい", "きれい", "いい人"]}, {"id": "hure", "k": "フレ", "l": "hure", "m": "赤い", "t": ["情熱的", "元気", "熱い"]}, {"id": "retar", "k": "レタラ", "l": "retar", "m": "白い", "t": ["純粋", "清潔感", "色白"]}, {"id": "kunne", "k": "クンネ", "l": "kunne", "m": "黒い", "t": ["クール", "夜型", "ミステリアス"]}, {"id": "siwnin", "k": "シウニン", "l": "siwnin", "m": "青い・緑の・黄色い", "t": ["さわやか", "自然派"]}, {"id": "asir", "k": "アシリ", "l": "asir", "m": "新しい", "t": ["新しもの好き", "新入り", "斬新"]}, {"id": "yupke", "k": "ユプケ", "l": "yupke", "m": "強い", "t": ["強い", "たくましい", "頼れる"]}, {"id": "nupur", "k": "ヌプル", "l": "nupur", "m": "尊い・霊力がある", "t": ["カリスマ", "不思議", "神秘的"]}, {"id": "tanne", "k": "タンネ", "l": "tanne", "m": "長い", "t": ["背が高い", "のんびり"]}, {"id": "takne", "k": "タクネ", "l": "takne", "m": "短い", "t": ["小柄", "せっかち"]}, {"id": "ri", "k": "リ", "l": "ri", "m": "高い", "t": ["背が高い", "理想が高い"]}, {"id": "kosne", "k": "コシネ", "l": "kosne", "m": "軽い", "t": ["身軽", "フットワーク"]}, {"id": "popke", "k": "ポプケ", "l": "popke", "m": "暖かい", "t": ["あたたかい", "優しい"]}, {"id": "sesek", "k": "セセク", "l": "sesek", "m": "熱い", "t": ["熱い", "情熱的"]}, {"id": "iwanke", "k": "イワンケ", "l": "iwanke", "m": "元気な", "t": ["元気", "明るい"]}, {"id": "keraan", "k": "ケラアン", "l": "keraan", "m": "おいしい", "t": ["食いしん坊", "料理好き"]}, {"id": "niste", "k": "ニシテ", "l": "niste", "m": "硬い", "t": ["頑固", "芯が強い"]}, {"id": "ane", "k": "アネ", "l": "ane", "m": "細い", "t": ["細身", "繊細"]}, {"id": "kimun", "k": "キムン", "l": "kimun", "m": "山にいる", "t": ["アウトドア", "山好き"]}, {"id": "sine", "k": "シネ", "l": "sine", "m": "ひとつの・唯一の", "t": ["オンリーワン", "個性的"]}, {"id": "ironne", "k": "イロンネ", "l": "ironne", "m": "濃い", "t": ["個性的", "キャラが濃い"]}, {"id": "kapar", "k": "カパラ", "l": "kapar", "m": "薄い", "t": ["さっぱり", "控えめ"]}, {"id": "runnu", "k": "ルンヌ", "l": "runnu", "m": "しょっぱい", "t": ["ツンデレ", "辛口"]}, {"id": "yomne", "k": "ヨムネ", "l": "yomne", "m": "辛い", "t": ["辛口", "刺激的"]}, {"id": "tuyma", "k": "ト゚イマ", "l": "tuyma", "m": "遠い", "t": ["旅好き", "ミステリアス"]}, {"id": "hanke", "k": "ハンケ", "l": "hanke", "m": "近い", "t": ["親しみやすい", "気さく"]}, {"id": "husko", "k": "フシコ", "l": "husko", "m": "古い", "t": ["レトロ", "落ち着き"]}];
+const NOUN=[{"id": "cup", "k": "チュプ", "l": "cup", "m": "太陽・月", "t": ["明るい", "中心"], "c": "自然"}, {"id": "nociw", "k": "ノチウ", "l": "nociw", "m": "星", "t": ["きらきら", "夢見がち"], "c": "自然"}, {"id": "kiyay", "k": "キヤイ", "l": "kiyay", "m": "光", "t": ["明るい", "前向き"], "c": "自然"}, {"id": "imeru", "k": "イメル", "l": "imeru", "m": "稲光", "t": ["ひらめき", "勢い"], "c": "自然"}, {"id": "kamuyhum", "k": "カムイフム", "l": "kamuyhum", "m": "雷", "t": ["パワフル", "勢い"], "c": "自然", "noAdj": true}, {"id": "rera", "k": "レラ", "l": "rera", "m": "風", "t": ["自由", "身軽", "行動力", "自由人"], "c": "自然"}, {"id": "ruanpe", "k": "ルアンペ", "l": "ruanpe", "m": "雨", "t": ["しっとり", "おだやか"], "c": "自然"}, {"id": "nis", "k": "ニシ", "l": "nis", "m": "雲", "t": ["マイペース", "ふわふわ", "おだやか"], "c": "自然"}, {"id": "nisor", "k": "ニソロ", "l": "nisor", "m": "空", "t": ["おおらか", "自由人"], "c": "自然"}, {"id": "sikuntusut", "k": "シクント゚スッ", "l": "sikuntusut", "m": "水平線", "t": ["視野が広い", "海好き"], "c": "自然"}, {"id": "nupuri", "k": "ヌプリ", "l": "nupuri", "m": "山", "t": ["どっしり", "頼れる"], "c": "自然"}, {"id": "sirar", "k": "シララ", "l": "sirar", "m": "岩", "t": ["どっしり", "頑固"], "c": "自然"}, {"id": "ota", "k": "オタ", "l": "ota", "m": "砂", "t": ["さらさら", "気さく"], "c": "自然"}, {"id": "nitay", "k": "ニタイ", "l": "nitay", "m": "森", "t": ["落ち着き", "癒やし", "おだやか"], "c": "自然"}, {"id": "pet", "k": "ペッ", "l": "pet", "m": "川", "t": ["流されない", "しなやか"], "c": "自然"}, {"id": "petetok", "k": "ペテトク", "l": "petetok", "m": "水源", "t": ["アイデアマン", "中心"], "c": "自然"}, {"id": "nay", "k": "ナイ", "l": "nay", "m": "沢", "t": ["さわやか", "静か"], "c": "自然"}, {"id": "utka", "k": "ウッカ", "l": "utka", "m": "瀬", "t": ["元気", "にぎやか"], "c": "自然"}, {"id": "so", "k": "ソ", "l": "so", "m": "滝", "t": ["パワフル", "勢い"], "c": "自然"}, {"id": "atuy", "k": "アト゚イ", "l": "atuy", "m": "海", "t": ["おおらか", "包容力"], "c": "自然"}, {"id": "to", "k": "ト", "l": "to", "m": "湖・沼", "t": ["静か", "落ち着き", "おだやか"], "c": "自然"}, {"id": "wakka", "k": "ワクカ", "l": "wakka", "m": "水", "t": ["柔軟", "さっぱり"], "c": "自然"}, {"id": "upas", "k": "ウパシ", "l": "upas", "m": "雪", "t": ["色白", "冬好き", "クール"], "c": "自然"}, {"id": "pesos", "k": "ペソシ", "l": "pesos", "m": "みぞれ", "t": ["クール", "ツンデレ"], "c": "自然"}, {"id": "konru", "k": "コンル", "l": "konru", "m": "氷", "t": ["クール", "冷静"], "c": "自然"}, {"id": "ape", "k": "アペ", "l": "ape", "m": "火", "t": ["情熱", "あたたかい", "元気"], "c": "自然"}, {"id": "supuya", "k": "スプヤ", "l": "supuya", "m": "煙", "t": ["ミステリアス", "ふわふわ"], "c": "自然"}, {"id": "mosir", "k": "モシリ", "l": "mosir", "m": "大地", "t": ["包容力", "地に足"], "c": "自然"}, {"id": "apto", "k": "アプト", "l": "apto", "m": "雨", "t": ["しっとり", "おだやか"], "c": "自然"}, {"id": "ruyampe", "k": "ルヤムペ", "l": "ruyampe", "m": "雨", "t": ["しっとり", "静か"], "c": "自然"}, {"id": "iwor", "k": "イウォロ", "l": "iwor", "m": "山奥・猟場", "t": ["アウトドア", "山好き"], "c": "自然"}, {"id": "kenas", "k": "ケナシ", "l": "kenas", "m": "木原", "t": ["のびのび", "自然派"], "c": "自然"}, {"id": "poru", "k": "ポル", "l": "poru", "m": "洞窟", "t": ["インドア", "ミステリアス"], "c": "自然"}, {"id": "toy", "k": "トイ", "l": "toy", "m": "土", "t": ["素朴", "地に足"], "c": "自然"}, {"id": "paykar", "k": "パイカラ", "l": "paykar", "m": "春", "t": ["あたたかい", "フレッシュ"], "c": "季節・時間"}, {"id": "cuk", "k": "チュク", "l": "cuk", "m": "秋", "t": ["しっとり", "おだやか"], "c": "季節・時間"}, {"id": "mata", "k": "マタ", "l": "mata", "m": "冬", "t": ["冬好き", "クール"], "c": "季節・時間"}, {"id": "kunneywa", "k": "クンネイワ", "l": "kunneywa", "m": "朝", "t": ["朝型", "さわやか"], "c": "季節・時間"}, {"id": "tokap", "k": "トカプ", "l": "tokap", "m": "昼", "t": ["明るい", "元気"], "c": "季節・時間"}, {"id": "onuman", "k": "オヌマン", "l": "onuman", "m": "夕方", "t": ["おだやか", "しっとり"], "c": "季節・時間"}, {"id": "ukuran", "k": "ウクラン", "l": "ukuran", "m": "晩", "t": ["夜型", "落ち着き"], "c": "季節・時間"}, {"id": "annoski", "k": "アンノシキ", "l": "annoski", "m": "真夜中", "t": ["夜型", "ミステリアス"], "c": "季節・時間"}, {"id": "menas", "k": "メナシ", "l": "menas", "m": "東", "t": ["朝型", "前向き"], "c": "季節・時間"}, {"id": "nonno", "k": "ノンノ", "l": "nonno", "m": "花", "t": ["華やか", "かわいい"], "c": "植物"}, {"id": "apappo", "k": "アパプポ", "l": "apappo", "m": "花", "t": ["華やか", "かわいい"], "c": "植物"}, {"id": "maw", "k": "マウ", "l": "maw", "m": "ハマナス", "t": ["華やか", "海好き"], "c": "植物"}, {"id": "ni", "k": "ニ", "l": "ni", "m": "木", "t": ["まっすぐ", "安定"], "c": "植物"}, {"id": "nitek", "k": "ニテク", "l": "nitek", "m": "木の枝", "t": ["細身", "のびのび"], "c": "植物"}, {"id": "kina", "k": "キナ", "l": "kina", "m": "草", "t": ["素朴", "自然派"], "c": "植物"}, {"id": "sunku", "k": "スンク", "l": "sunku", "m": "エゾマツ", "t": ["まっすぐ", "背が高い"], "c": "植物"}, {"id": "ranko", "k": "ランコ", "l": "ranko", "m": "カツラ", "t": ["おだやか", "上品"], "c": "植物"}, {"id": "komni", "k": "コムニ", "l": "komni", "m": "カシワ", "t": ["どっしり", "頼れる"], "c": "植物"}, {"id": "iwani", "k": "イワニ", "l": "iwani", "m": "アオダモ", "t": ["まっすぐ", "スポーツ"], "c": "植物"}, {"id": "susu", "k": "スス", "l": "susu", "m": "ヤナギ", "t": ["しなやか", "柔軟"], "c": "植物"}, {"id": "topeni", "k": "トペニ", "l": "topeni", "m": "イタヤカエデ", "t": ["あたたかい", "甘党"], "c": "植物"}, {"id": "hat", "k": "ハッ", "l": "hat", "m": "ヤマブドウ", "t": ["かわいい", "甘党"], "c": "植物"}, {"id": "yam", "k": "ヤム", "l": "yam", "m": "クリ", "t": ["かわいい", "素朴"], "c": "植物"}, {"id": "kutci", "k": "クッチ", "l": "kutci", "m": "コクワ", "t": ["小柄", "甘党"], "c": "植物"}, {"id": "karus", "k": "カルシ", "l": "karus", "m": "キノコ", "t": ["ユニーク", "インドア"], "c": "植物"}, {"id": "korkoni", "k": "コロコニ", "l": "korkoni", "m": "フキ", "t": ["素朴", "のびのび"], "c": "植物"}, {"id": "noya", "k": "ノヤ", "l": "noya", "m": "ヨモギ", "t": ["癒やし", "素朴"], "c": "植物"}, {"id": "turep", "k": "ト゚レプ", "l": "turep", "m": "ウバユリ", "t": ["上品", "おだやか"], "c": "植物"}, {"id": "cimakina", "k": "チマキナ", "l": "cimakina", "m": "ウド", "t": ["のびのび", "背が高い"], "c": "植物"}, {"id": "kene", "k": "ケネ", "l": "kene", "m": "ハンノキ", "t": ["素朴", "まっすぐ"], "c": "植物"}, {"id": "nipesni", "k": "ニペシニ", "l": "nipesni", "m": "シナノキ", "t": ["しなやか", "器用"], "c": "植物"}, {"id": "cikupeni", "k": "チクペニ", "l": "cikupeni", "m": "エンジュ", "t": ["頼れる", "どっしり"], "c": "植物"}, {"id": "atni", "k": "アッニ", "l": "atni", "m": "オヒョウ", "t": ["しなやか", "器用"], "c": "植物"}, {"id": "aha", "k": "アハ", "l": "aha", "m": "ヤブマメ", "t": ["小柄", "かわいい"], "c": "植物"}, {"id": "kitopiro", "k": "キトピロ", "l": "kitopiro", "m": "ギョウジャニンニク", "t": ["元気", "パワフル"], "c": "植物"}, {"id": "pukusakina", "k": "プクサキナ", "l": "pukusakina", "m": "ニリンソウ", "t": ["かわいい", "清楚"], "c": "植物"}, {"id": "sorma", "k": "ソロマ", "l": "sorma", "m": "クサソテツ", "t": ["のびのび", "自然派"], "c": "植物"}, {"id": "sikina", "k": "シキナ", "l": "sikina", "m": "ガマ", "t": ["まっすぐ", "背が高い"], "c": "植物"}, {"id": "sikerpe", "k": "シケレペ", "l": "sikerpe", "m": "キハダの実", "t": ["個性的", "ユニーク"], "c": "植物"}, {"id": "cikap", "k": "チカプ", "l": "cikap", "m": "鳥", "t": ["おしゃべり", "身軽", "歌う", "にぎやか"], "c": "生きもの"}, {"id": "cikappo", "k": "チカプポ", "l": "cikappo", "m": "小鳥", "t": ["小柄", "かわいい", "おしゃべり"], "c": "生きもの", "noAdj": true}, {"id": "amamecikappo", "k": "アマメチカプポ", "l": "amamecikappo", "m": "スズメ", "t": ["にぎやか", "小柄", "おしゃべり"], "c": "生きもの", "noAdj": true}, {"id": "ciptacikap", "k": "チプタチカプ", "l": "ciptacikap", "m": "クマゲラ", "t": ["コツコツ", "努力家"], "c": "生きもの", "noAdj": true}, {"id": "cipiyak", "k": "チピヤク", "l": "cipiyak", "m": "オオジシギ", "t": ["すばしこい", "ユニーク"], "c": "生きもの"}, {"id": "eyami", "k": "エヤミ", "l": "eyami", "m": "カケス", "t": ["おしゃべり", "ものまね"], "c": "生きもの"}, {"id": "katken", "k": "カッケン", "l": "katken", "m": "カワガラス", "t": ["泳ぎ好き", "元気"], "c": "生きもの"}, {"id": "urir", "k": "ウリリ", "l": "urir", "m": "ウミウ", "t": ["泳ぎ好き", "海好き"], "c": "生きもの"}, {"id": "oskampe", "k": "オシカムペ", "l": "oskampe", "m": "アホウドリ", "t": ["おおらか", "旅好き"], "c": "生きもの"}, {"id": "paskur", "k": "パシクル", "l": "paskur", "m": "カラス", "t": ["賢い", "ミステリアス"], "c": "生きもの"}, {"id": "kapatcir", "k": "カパッチリ", "l": "kapatcir", "m": "オオワシ", "t": ["かっこいい", "堂々"], "c": "生きもの"}, {"id": "saroruncir", "k": "サロルンチリ", "l": "saroruncir", "m": "タンチョウヅル", "t": ["上品", "きれい"], "c": "生きもの", "noAdj": true}, {"id": "sumari", "k": "スマリ", "l": "sumari", "m": "キツネ", "t": ["賢い", "ちゃっかり"], "c": "生きもの"}, {"id": "yuk", "k": "ユク", "l": "yuk", "m": "シカ", "t": ["脚が速い", "繊細"], "c": "生きもの"}, {"id": "seta", "k": "セタ", "l": "seta", "m": "イヌ", "t": ["人懐っこい", "忠実"], "c": "生きもの"}, {"id": "poyseta", "k": "ポイセタ", "l": "poyseta", "m": "子犬", "t": ["人懐っこい", "かわいい", "末っ子"], "c": "生きもの", "noAdj": true}, {"id": "mekot", "k": "メコッ", "l": "mekot", "m": "ネコ", "t": ["気まぐれ", "マイペース", "かわいい"], "c": "生きもの"}, {"id": "isepo", "k": "イセポ", "l": "isepo", "m": "ウサギ", "t": ["かわいい", "すばしこい"], "c": "生きもの"}, {"id": "moyuk", "k": "モユク", "l": "moyuk", "m": "タヌキ", "t": ["愛嬌", "おっとり", "おだやか"], "c": "生きもの"}, {"id": "erum", "k": "エルム", "l": "erum", "m": "ネズミ", "t": ["すばしこい", "小柄"], "c": "生きもの"}, {"id": "hoynu", "k": "ホイヌ", "l": "hoynu", "m": "エゾテン", "t": ["すばしこい", "おしゃれ"], "c": "生きもの"}, {"id": "esaman", "k": "エサマン", "l": "esaman", "m": "カワウソ（よく物忘れする人の意味も）", "t": ["泳ぎ好き", "うっかり", "愛嬌"], "c": "生きもの"}, {"id": "tannep", "k": "タンネプ", "l": "tannep", "m": "ヘビ", "t": ["ミステリアス", "しなやか"], "c": "生きもの"}, {"id": "horkew", "k": "ホロケウ", "l": "horkew", "m": "オオカミ", "t": ["一匹狼", "かっこいい", "クール"], "c": "生きもの"}, {"id": "pewrep", "k": "ペウレプ", "l": "pewrep", "m": "仔グマ", "t": ["かわいい", "末っ子"], "c": "生きもの", "noAdj": true}, {"id": "kimunkamuy", "k": "キムンカムイ", "l": "kimunkamuy", "m": "クマ（山にいる神）", "t": ["強い", "大柄", "頼れる"], "c": "生きもの", "noAdj": true}, {"id": "kotankorkamuy", "k": "コタンコロカムイ", "l": "kotankorkamuy", "m": "シマフクロウ", "t": ["見守る", "夜型", "賢い"], "c": "生きもの", "noAdj": true}, {"id": "repunkamuy", "k": "レプンカムイ", "l": "repunkamuy", "m": "シャチ", "t": ["強い", "海好き"], "c": "生きもの", "noAdj": true}, {"id": "hunpe", "k": "フンペ", "l": "hunpe", "m": "クジラ", "t": ["おおらか", "大柄", "包容力"], "c": "生きもの"}, {"id": "tukar", "k": "ト゚カラ", "l": "tukar", "m": "アザラシ", "t": ["愛嬌", "おっとり"], "c": "生きもの"}, {"id": "etaspe", "k": "エタシペ", "l": "etaspe", "m": "トド", "t": ["どっしり", "大柄"], "c": "生きもの"}, {"id": "cep", "k": "チェプ", "l": "cep", "m": "魚", "t": ["泳ぎ好き", "食いしん坊"], "c": "生きもの"}, {"id": "ceppo", "k": "チェプポ", "l": "ceppo", "m": "小魚", "t": ["小柄", "すばしこい"], "c": "生きもの", "noAdj": true}, {"id": "kamuycep", "k": "カムイチェプ", "l": "kamuycep", "m": "サケ", "t": ["まっすぐ", "努力家"], "c": "生きもの", "noAdj": true}, {"id": "icaniw", "k": "イチャニウ", "l": "icaniw", "m": "サクラマス", "t": ["きれい", "まっすぐ"], "c": "生きもの"}, {"id": "susam", "k": "スサム", "l": "susam", "m": "シシャモ", "t": ["細身", "小柄"], "c": "生きもの"}, {"id": "supun", "k": "スプン", "l": "supun", "m": "ウグイ", "t": ["すばしこい", "元気"], "c": "生きもの"}, {"id": "yupe", "k": "ユペ", "l": "yupe", "m": "チョウザメ", "t": ["ミステリアス", "大柄"], "c": "生きもの"}, {"id": "amuspe", "k": "アムシペ", "l": "amuspe", "m": "カニ", "t": ["ユニーク", "マイペース"], "c": "生きもの"}, {"id": "akketek", "k": "アクケテク", "l": "akketek", "m": "ホタテガイ", "t": ["おっとり", "海好き"], "c": "生きもの"}, {"id": "pipa", "k": "ピパ", "l": "pipa", "m": "貝", "t": ["おっとり", "内気"], "c": "生きもの"}, {"id": "sita", "k": "シタ", "l": "sita", "m": "犬", "t": ["人懐っこい", "忠実"], "c": "生きもの"}, {"id": "meekot", "k": "メエコッ", "l": "meekot", "m": "ネコ", "t": ["気まぐれ", "かわいい"], "c": "生きもの"}, {"id": "eper", "k": "エペレ", "l": "eper", "m": "一才の仔グマ", "t": ["かわいい", "末っ子"], "c": "生きもの", "noAdj": true}, {"id": "okurpe", "k": "オクルペ", "l": "okurpe", "m": "ヤツメウナギ", "t": ["ユニーク", "個性的"], "c": "生きもの"}, {"id": "teynesi", "k": "テイネシ", "l": "teynesi", "m": "赤ちゃん", "t": ["末っ子", "かわいい"], "c": "人・くらし", "noAdj": true}, {"id": "ponmenoko", "k": "ポンメノコ", "l": "ponmenoko", "m": "少女", "t": ["かわいい"], "c": "人・くらし", "noAdj": true}, {"id": "pirkamenoko", "k": "ピリカメノコ", "l": "pirkamenoko", "m": "美しい女", "t": ["きれい", "上品"], "c": "人・くらし", "noAdj": true}, {"id": "katkemat", "k": "カッケマッ", "l": "katkemat", "m": "淑女", "t": ["上品", "きれい"], "c": "人・くらし"}, {"id": "okkay", "k": "オクカイ", "l": "okkay", "m": "若い男", "t": ["フレッシュ", "元気"], "c": "人・くらし"}, {"id": "nispa", "k": "ニシパ", "l": "nispa", "m": "旦那・金持ち", "t": ["リッチ", "頼れる"], "c": "人・くらし"}, {"id": "cipapa", "k": "チパパ", "l": "cipapa", "m": "強い人・達者な人", "t": ["強い", "頼れる", "たくましい"], "c": "人・くらし"}, {"id": "ekasi", "k": "エカシ", "l": "ekasi", "m": "おじいさん", "t": ["頼れる", "落ち着き"], "c": "人・くらし"}, {"id": "huci", "k": "フチ", "l": "huci", "m": "おばあさん", "t": ["優しい", "包容力"], "c": "人・くらし"}, {"id": "yupo", "k": "ユポ", "l": "yupo", "m": "お兄さん", "t": ["頼れる", "面倒見がいい"], "c": "人・くらし"}, {"id": "sapo", "k": "サポ", "l": "sapo", "m": "お姉さん", "t": ["頼れる", "面倒見がいい"], "c": "人・くらし"}, {"id": "acapo", "k": "アチャポ", "l": "acapo", "m": "おじさん", "t": ["気さく", "面倒見がいい"], "c": "人・くらし"}, {"id": "sinewekur", "k": "シネウェクル", "l": "sinewekur", "m": "客", "t": ["社交的", "旅好き"], "c": "人・くらし"}, {"id": "yukar", "k": "ユカラ", "l": "yukar", "m": "英雄叙事詩", "t": ["かっこいい", "物語好き"], "c": "人・くらし"}, {"id": "upopo", "k": "ウポポ", "l": "upopo", "m": "座り歌", "t": ["歌好き", "にぎやか"], "c": "人・くらし"}, {"id": "yaysamanena", "k": "ヤイサマネナ", "l": "yaysamanena", "m": "即興歌", "t": ["アドリブ", "歌好き"], "c": "人・くらし"}, {"id": "ihumke", "k": "イフムケ", "l": "ihumke", "m": "子守歌", "t": ["優しい", "癒やし"], "c": "人・くらし"}, {"id": "itak", "k": "イタク", "l": "itak", "m": "言葉", "t": ["おしゃべり", "話し上手"], "c": "人・くらし"}, {"id": "oruspe", "k": "オルシペ", "l": "oruspe", "m": "話", "t": ["話し上手", "物語好き"], "c": "人・くらし"}, {"id": "kewtum", "k": "ケウト゚ム", "l": "kewtum", "m": "心", "t": ["優しい", "思いやり"], "c": "人・くらし"}, {"id": "ikor", "k": "イコロ", "l": "ikor", "m": "宝", "t": ["大切な人", "かわいい"], "c": "人・くらし"}, {"id": "tama", "k": "タマ", "l": "tama", "m": "玉", "t": ["かわいい", "まるい"], "c": "人・くらし"}, {"id": "niru", "k": "ニル", "l": "niru", "m": "首飾り", "t": ["おしゃれ", "華やか"], "c": "人・くらし"}, {"id": "ninkari", "k": "ニンカリ", "l": "ninkari", "m": "耳輪", "t": ["おしゃれ"], "c": "人・くらし"}, {"id": "sirokani", "k": "シロカニ", "l": "sirokani", "m": "銀色", "t": ["クール", "おしゃれ"], "c": "人・くらし"}, {"id": "kani", "k": "カニ", "l": "kani", "m": "金属・金", "t": ["クール", "リッチ"], "c": "人・くらし"}, {"id": "topempe", "k": "トペムペ", "l": "topempe", "m": "お菓子", "t": ["甘党", "かわいい"], "c": "人・くらし"}, {"id": "sito", "k": "シト", "l": "sito", "m": "団子", "t": ["まるい", "甘党"], "c": "人・くらし"}, {"id": "rataskep", "k": "ラタシケプ", "l": "rataskep", "m": "ごちそう", "t": ["食いしん坊", "料理好き"], "c": "人・くらし"}, {"id": "esinotpe", "k": "エシノッペ", "l": "esinotpe", "m": "おもちゃ", "t": ["遊び好き", "ノリがいい"], "c": "人・くらし"}, {"id": "nuso", "k": "ヌソ", "l": "nuso", "m": "そり", "t": ["冬好き", "スピード"], "c": "人・くらし"}, {"id": "cip", "k": "チプ", "l": "cip", "m": "舟", "t": ["旅好き", "冒険"], "c": "人・くらし"}, {"id": "riwka", "k": "リウカ", "l": "riwka", "m": "橋", "t": ["つなぎ役", "まとめ役"], "c": "人・くらし"}, {"id": "ru", "k": "ル", "l": "ru", "m": "道", "t": ["まっすぐ", "旅好き"], "c": "人・くらし"}, {"id": "cise", "k": "チセ", "l": "cise", "m": "家", "t": ["インドア", "安心感"], "c": "人・くらし"}, {"id": "kotan", "k": "コタン", "l": "kotan", "m": "村・集落", "t": ["地元愛", "みんなの場所", "にぎやか"], "c": "人・くらし"}, {"id": "maciya", "k": "マチヤ", "l": "maciya", "m": "町", "t": ["都会派", "社交的"], "c": "人・くらし"}, {"id": "kur", "k": "クル", "l": "kur", "m": "人", "t": ["まっすぐ", "素朴"], "c": "人・くらし"}, {"id": "ekaci", "k": "エカチ", "l": "ekaci", "m": "子ども・男の子", "t": ["元気", "やんちゃ"], "c": "人・くらし"}, {"id": "ekattar", "k": "エカッタラ", "l": "ekattar", "m": "子どもたち", "t": ["にぎやか", "みんなの人気者"], "c": "人・くらし", "noAdj": true}, {"id": "matnepo", "k": "マッネポ", "l": "matnepo", "m": "娘", "t": ["かわいい", "末っ子"], "c": "人・くらし", "noAdj": true}, {"id": "mitpo", "k": "ミッポ", "l": "mitpo", "m": "孫", "t": ["かわいい", "末っ子"], "c": "人・くらし"}, {"id": "poniwnekur", "k": "ポニウネクル", "l": "poniwnekur", "m": "年下の人", "t": ["末っ子", "かわいい"], "c": "人・くらし", "noAdj": true}, {"id": "hapo", "k": "ハポ", "l": "hapo", "m": "母さん", "t": ["面倒見がいい", "包容力"], "c": "人・くらし"}, {"id": "hampe", "k": "ハムペ", "l": "hampe", "m": "父さん", "t": ["頼れる", "面倒見がいい"], "c": "人・くらし"}, {"id": "ipakasnukur", "k": "イパカシヌクル", "l": "ipakasnukur", "m": "教える人", "t": ["教え上手", "頼れる"], "c": "人・くらし", "noAdj": true}, {"id": "petsamunkur", "k": "ペッサムンクル", "l": "petsamunkur", "m": "川村の者", "t": ["地元愛", "自然派"], "c": "人・くらし", "noAdj": true}, {"id": "kamuykuskoraciankur", "k": "カムイクシコラチアンクル", "l": "kamuykuskoraciankur", "m": "神を凌ぐが如き人", "t": ["最強", "カリスマ", "すごい人"], "c": "人・くらし", "noAdj": true}, {"id": "re", "k": "レ", "l": "re", "m": "名前", "t": ["シンプル", "ユニーク"], "c": "人・くらし"}, {"id": "haw", "k": "ハウ", "l": "haw", "m": "声", "t": ["声がいい", "歌好き"], "c": "人・くらし"}, {"id": "oyna", "k": "オイナ", "l": "oyna", "m": "神謡", "t": ["物語好き", "歌好き"], "c": "人・くらし"}, {"id": "tuytak", "k": "ト゚イタク", "l": "tuytak", "m": "散文の物語", "t": ["物語好き", "話し上手"], "c": "人・くらし"}, {"id": "puri", "k": "プリ", "l": "puri", "m": "しぐさ・やり方", "t": ["こだわり", "個性的"], "c": "人・くらし"}, {"id": "konkani", "k": "コンカニ", "l": "konkani", "m": "金", "t": ["リッチ", "キラキラ"], "c": "人・くらし"}, {"id": "cihoki", "k": "チホキ", "l": "cihoki", "m": "商品", "t": ["商売上手"], "c": "人・くらし"}, {"id": "attus", "k": "アット゚シ", "l": "attus", "m": "樹皮衣", "t": ["素朴", "職人気質"], "c": "道具・衣服"}, {"id": "cikarkarpe", "k": "チカラカラペ", "l": "cikarkarpe", "m": "刺しゅう入りの着物", "t": ["おしゃれ", "器用"], "c": "道具・衣服"}, {"id": "anmip", "k": "アンミプ", "l": "anmip", "m": "着物", "t": ["おしゃれ", "上品"], "c": "道具・衣服"}, {"id": "konci", "k": "コンチ", "l": "konci", "m": "ずきん", "t": ["かわいい", "冬好き"], "c": "道具・衣服"}, {"id": "kut", "k": "クッ", "l": "kut", "m": "帯", "t": ["まとめ役", "しっかり者"], "c": "道具・衣服"}, {"id": "ker", "k": "ケレ", "l": "ker", "m": "靴", "t": ["行動力", "旅好き"], "c": "道具・衣服"}, {"id": "wampakka", "k": "ワムパクカ", "l": "wampakka", "m": "手袋", "t": ["冬好き", "優しい"], "c": "道具・衣服"}, {"id": "makiri", "k": "マキリ", "l": "makiri", "m": "小刀", "t": ["器用", "職人気質"], "c": "道具・衣服"}, {"id": "ay", "k": "アイ", "l": "ay", "m": "矢", "t": ["まっすぐ", "スピード"], "c": "道具・衣服"}, {"id": "kisarumpe", "k": "キサルムペ", "l": "kisarumpe", "m": "耳飾り", "t": ["おしゃれ"], "c": "道具・衣服"}, {"id": "ka", "k": "カ", "l": "ka", "m": "糸", "t": ["つなぎ役", "器用"], "c": "道具・衣服"}, {"id": "katak", "k": "カタク", "l": "katak", "m": "糸玉", "t": ["まるい", "かわいい"], "c": "道具・衣服"}, {"id": "nuyto", "k": "ヌイト", "l": "nuyto", "m": "縫い糸", "t": ["器用", "つなぎ役"], "c": "道具・衣服"}, {"id": "kem", "k": "ケム", "l": "kem", "m": "針", "t": ["器用", "鋭い"], "c": "道具・衣服"}, {"id": "itanki", "k": "イタンキ", "l": "itanki", "m": "お椀", "t": ["おおらか", "包容力"], "c": "道具・衣服"}, {"id": "nima", "k": "ニマ", "l": "nima", "m": "皿", "t": ["おおらか", "素朴"], "c": "道具・衣服"}, {"id": "ita", "k": "イタ", "l": "ita", "m": "盆", "t": ["しっかり者"], "c": "道具・衣服"}, {"id": "su", "k": "ス", "l": "su", "m": "鍋", "t": ["料理好き", "あたたかい"], "c": "道具・衣服"}, {"id": "pasuy", "k": "パスイ", "l": "pasuy", "m": "箸", "t": ["細身", "器用"], "c": "道具・衣服"}, {"id": "sinta", "k": "シンタ", "l": "sinta", "m": "揺りかご", "t": ["癒やし", "優しい"], "c": "道具・衣服"}, {"id": "apeoy", "k": "アペオイ", "l": "apeoy", "m": "いろり", "t": ["あたたかい", "みんなの場所"], "c": "道具・衣服"}, {"id": "puyar", "k": "プヤラ", "l": "puyar", "m": "窓", "t": ["開放的", "視野が広い"], "c": "道具・衣服"}, {"id": "apa", "k": "アパ", "l": "apa", "m": "戸", "t": ["オープン", "迎え上手"], "c": "道具・衣服"}, {"id": "set", "k": "セッ", "l": "set", "m": "寝床・巣", "t": ["インドア", "寝るのが好き"], "c": "道具・衣服"}, {"id": "kas", "k": "カシ", "l": "kas", "m": "小屋", "t": ["インドア", "素朴"], "c": "道具・衣服"}, {"id": "kampisos", "k": "カムピソシ", "l": "kampisos", "m": "本", "t": ["読書家", "物知り"], "c": "道具・衣服"}, {"id": "sonko", "k": "ソンコ", "l": "sonko", "m": "手紙", "t": ["筆まめ", "優しい"], "c": "道具・衣服"}, {"id": "kusuri", "k": "クスリ", "l": "kusuri", "m": "薬", "t": ["癒やし", "頼れる"], "c": "道具・衣服"}, {"id": "siamam", "k": "シアマム", "l": "siamam", "m": "米", "t": ["食いしん坊", "素朴"], "c": "食べもの"}, {"id": "imo", "k": "イモ", "l": "imo", "m": "イモ", "t": ["素朴", "食いしん坊"], "c": "食べもの"}, {"id": "sayo", "k": "サヨ", "l": "sayo", "m": "かゆ", "t": ["優しい", "癒やし"], "c": "食べもの"}, {"id": "rur", "k": "ルル", "l": "rur", "m": "汁・スープ", "t": ["あたたかい", "癒やし"], "c": "食べもの"}, {"id": "ceprur", "k": "チェプルル", "l": "ceprur", "m": "魚のつゆ", "t": ["あたたかい", "料理好き"], "c": "食べもの"}, {"id": "satcep", "k": "サッチェプ", "l": "satcep", "m": "干し魚", "t": ["渋い", "しっかり者"], "c": "食べもの"}, {"id": "nok", "k": "ノク", "l": "nok", "m": "卵", "t": ["まるい", "かわいい", "フレッシュ"], "c": "食べもの"}, {"id": "kam", "k": "カム", "l": "kam", "m": "肉", "t": ["食いしん坊", "パワフル"], "c": "食べもの"}, {"id": "usew", "k": "ウセウ", "l": "usew", "m": "白湯", "t": ["優しい", "おだやか"], "c": "食べもの"}, {"id": "yammakka", "k": "ヤムマクカ", "l": "yammakka", "m": "冷水", "t": ["クール", "さっぱり"], "c": "食べもの"}, {"id": "huype", "k": "フイペ", "l": "huype", "m": "刺身", "t": ["食いしん坊", "新鮮"], "c": "食べもの"}, {"id": "sumuscep", "k": "スムシチェプ", "l": "sumuscep", "m": "サーモンフレークサラダ", "t": ["食いしん坊", "ユニーク"], "c": "食べもの", "noAdj": true}, {"id": "cisakankep", "k": "チサカンケプ", "l": "cisakankep", "m": "茹で干しした物", "t": ["渋い", "しっかり者"], "c": "食べもの"}, {"id": "x_ak", "k": "アク", "l": "ak", "m": "弟", "t": [], "c": "その他の名詞"}, {"id": "x_ap", "k": "アプ", "l": "ap", "m": "釣り針", "t": [], "c": "その他の名詞"}, {"id": "x_arkas", "k": "アラカシ", "l": "arkas", "m": "片小屋", "t": [], "c": "その他の名詞"}, {"id": "x_aki", "k": "アキ", "l": "aki", "m": "弟", "t": [], "c": "その他の名詞"}, {"id": "x_at", "k": "アッ", "l": "at", "m": "オヒョウニレの皮", "t": [], "c": "その他の名詞"}, {"id": "x_anep", "k": "アネプ", "l": "anep", "m": "細い物", "t": [], "c": "その他の名詞"}, {"id": "x_iutani", "k": "イウタニ", "l": "iutani", "m": "杵", "t": [], "c": "その他の名詞"}, {"id": "x_ikuspe", "k": "イクシペ", "l": "ikuspe", "m": "柱", "t": [], "c": "その他の名詞"}, {"id": "x_isitaykip", "k": "イシタイキプ", "l": "isitaykip", "m": "布を織る道具", "t": [], "c": "その他の名詞"}, {"id": "x_iteseni", "k": "イテセニ", "l": "iteseni", "m": "ござ編み台", "t": [], "c": "その他の名詞"}, {"id": "x_ipe", "k": "イペ", "l": "ipe", "m": "食事", "t": [], "c": "その他の名詞"}, {"id": "x_unu", "k": "ウヌ", "l": "unu", "m": "母親", "t": [], "c": "その他の名詞"}, {"id": "x_ep", "k": "エプ", "l": "ep", "m": "人の食べ物、（動物の）餌", "t": [], "c": "その他の名詞"}, {"id": "x_ekatci", "k": "エカッチ", "l": "ekatci", "m": "子供、男の子", "t": [], "c": "その他の名詞"}, {"id": "x_okkayo", "k": "オクカヨ", "l": "okkayo", "m": "男", "t": [], "c": "その他の名詞"}, {"id": "x_ona", "k": "オナ", "l": "ona", "m": "父親", "t": [], "c": "その他の名詞"}, {"id": "x_kap", "k": "カプ", "l": "kap", "m": "皮", "t": [], "c": "その他の名詞"}, {"id": "x_kamtaci", "k": "カムタチ", "l": "kamtaci", "m": "麹", "t": [], "c": "その他の名詞"}, {"id": "x_kaykuma", "k": "カイクマ", "l": "kaykuma", "m": "薪（柴）", "t": [], "c": "その他の名詞"}, {"id": "x_kanit", "k": "カニッ", "l": "kanit", "m": "糸巻き木", "t": [], "c": "その他の名詞"}, {"id": "x_kuma", "k": "クマ", "l": "kuma", "m": "干し台", "t": [], "c": "その他の名詞"}, {"id": "x_kera", "k": "ケラ", "l": "kera", "m": "味", "t": [], "c": "その他の名詞"}, {"id": "x_kori", "k": "コリ", "l": "kori", "m": "行季", "t": [], "c": "その他の名詞"}, {"id": "x_sanka", "k": "サンカ", "l": "sanka", "m": "棚の上", "t": [], "c": "その他の名詞"}, {"id": "x_simpaya", "k": "シムパヤ", "l": "simpaya", "m": "芝居", "t": [], "c": "その他の名詞"}, {"id": "x_sinep", "k": "シネプ", "l": "sinep", "m": "一つ", "t": [], "c": "その他の名詞"}, {"id": "x_sinen", "k": "シネン", "l": "sinen", "m": "一人", "t": [], "c": "その他の名詞"}, {"id": "x_siri", "k": "シリ", "l": "siri", "m": "様子", "t": [], "c": "その他の名詞"}, {"id": "x_sune", "k": "スネ", "l": "sune", "m": "たいまつ", "t": [], "c": "その他の名詞"}, {"id": "x_suwat", "k": "スワッ", "l": "suwat", "m": "炉かぎ", "t": [], "c": "その他の名詞"}, {"id": "x_sey", "k": "セイ", "l": "sey", "m": "殻", "t": [], "c": "その他の名詞"}, {"id": "x_cimip", "k": "チミプ", "l": "cimip", "m": "着物", "t": [], "c": "その他の名詞"}, {"id": "x_tumpu", "k": "ト゚ムプ", "l": "tumpu", "m": "部屋", "t": [], "c": "その他の名詞"}, {"id": "x_tupep", "k": "ト゚ペプ", "l": "tupep", "m": "結び目", "t": [], "c": "その他の名詞"}, {"id": "x_tures", "k": "ト゚レシ", "l": "tures", "m": "妹", "t": [], "c": "その他の名詞"}, {"id": "x_tokes", "k": "トケシ", "l": "tokes", "m": "夕方", "t": [], "c": "その他の名詞"}, {"id": "x_totto", "k": "トット", "l": "totto", "m": "母", "t": [], "c": "その他の名詞"}, {"id": "x_tonoski", "k": "トノシキ", "l": "tonoski", "m": "正午", "t": [], "c": "その他の名詞"}, {"id": "x_nisatta", "k": "ニサッタ", "l": "nisatta", "m": "明日", "t": [], "c": "その他の名詞"}, {"id": "x_nipes", "k": "ニペシ", "l": "nipes", "m": "シナノキの皮", "t": [], "c": "その他の名詞"}, {"id": "x_nupurkampi", "k": "ヌプルカムピ", "l": "nupurkampi", "m": "尊いお手紙", "t": [], "c": "その他の名詞"}, {"id": "x_pa", "k": "パ", "l": "pa", "m": "年", "t": [], "c": "その他の名詞"}, {"id": "x_pit", "k": "ピッ", "l": "pit", "m": "重り石", "t": [], "c": "その他の名詞"}, {"id": "x_hum", "k": "フム", "l": "hum", "m": "音、感じ", "t": [], "c": "その他の名詞"}, {"id": "x_hura", "k": "フラ", "l": "hura", "m": "香り、臭い", "t": [], "c": "その他の名詞"}, {"id": "x_pu", "k": "プ", "l": "pu", "m": "倉", "t": [], "c": "その他の名詞"}, {"id": "x_hos", "k": "ホシ", "l": "hos", "m": "脚絆", "t": [], "c": "その他の名詞"}, {"id": "x_po", "k": "ポ", "l": "po", "m": "子供", "t": [], "c": "その他の名詞"}, {"id": "x_poysara", "k": "ポイサラ", "l": "poysara", "m": "小さい尾", "t": [], "c": "その他の名詞"}, {"id": "x_poncep", "k": "ポンチェプ", "l": "poncep", "m": "小魚", "t": [], "c": "その他の名詞"}, {"id": "x_menoko", "k": "メノコ", "l": "menoko", "m": "女", "t": [], "c": "その他の名詞"}, {"id": "x_mour", "k": "モウル", "l": "mour", "m": "肌着", "t": [], "c": "その他の名詞"}, {"id": "x_rapnit", "k": "ラプニッ", "l": "rapnit", "m": "（一本一本の）羽", "t": [], "c": "その他の名詞"}, {"id": "x_raka", "k": "ラカ", "l": "raka", "m": "収穫", "t": [], "c": "その他の名詞"}, {"id": "x_riwkatek", "k": "リウカテク", "l": "riwkatek", "m": "橋の欄干", "t": [], "c": "その他の名詞"}, {"id": "x_rup", "k": "ルプ", "l": "rup", "m": "氷", "t": [], "c": "その他の名詞"}, {"id": "x_repni", "k": "レプニ", "l": "repni", "m": "拍子木", "t": [], "c": "その他の名詞"}, {"id": "x_rekutumpe_rekutunpe", "k": "レクト゚ムペ/レクト゚ンペ", "l": "rekutumpe/rekutunpe", "m": "首飾り布", "t": [], "c": "その他の名詞"}, {"id": "x_rorumpuyar", "k": "ロルムプヤラ", "l": "rorumpuyar", "m": "上座の窓", "t": [], "c": "その他の名詞"}];
+const A=Object.fromEntries(ADJ.map(x=>[x.id,x])),N=Object.fromEntries(NOUN.map(x=>[x.id,x]));
+/* 使わない語：性別を決めつける語・見た目に結びつく語・妊娠の意味を持つ語など */
+const BAN=new Set(["ponmenoko","pirkamenoko","katkemat","okkay","matnepo","hapo","hampe","husko","kapar","pon","poro","ane","takne","tanne","ri","kur"]);
+const KADJ=ADJ.filter(x=>!BAN.has(x.id)),KNOUN=NOUN.filter(x=>!BAN.has(x.id)&&x.c!=="その他の名詞");
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const okImg=u=>/^data:image\//.test(String(u||""));
+function build(adj,noun){const a=adj&&!noun.noAdj?A[adj]:null;return{kana:(a?a.k:"")+noun.k,rom:(a?a.l+" ":"")+noun.l,mean:a?`${a.m}${noun.m}`:noun.m,parts:(a?[a,noun]:[noun]).map(p=>({k:p.k,m:p.m}))}}
+const show=v=>{["vHome","vPerson","vPick","vAlbum"].forEach(x=>$("#"+x).hidden=x!==v);scrollTo(0,0)};
+const fmt=t=>{const d=new Date(t);return`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日`};
+const NTH=["ひとりめ","ふたりめ","さんにんめ","よにんめ","ごにんめ","ろくにんめ","ななにんめ","はちにんめ","きゅうにんめ","じゅうにんめ"];
+
+let db=null,uid=null,sample=null,DL=null,DC=null;
+let P=null;           // 今の飲み会 {id,title,at,members:[{name,kana,rom,mean,parts,reason,photo(dataURL)|photoId}]}
+let cur={photo:"",name:"",q1:"",q2:"",cands:[]};
+let PAST=[];
+
+/* ---------- 写真 ---------- */
+function shrink(file){return new Promise((ok,ng)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{let sz=900,q=.78,out="";for(let k=0;k<5;k++){const side=Math.min(im.width,im.height),sx=(im.width-side)/2,sy=(im.height-side)/2,o=Math.min(sz,side),c=document.createElement("canvas");c.width=c.height=o;c.getContext("2d").drawImage(im,sx,sy,side,side,0,0,o,o);out=c.toDataURL("image/jpeg",q);if(out.length<450000)break;sz*=.8;q-=.08}URL.revokeObjectURL(u);ok(out)};
+ im.onerror=()=>{URL.revokeObjectURL(u);ng()};im.src=u})}
+$("#pPhoto").addEventListener("change",async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+ try{cur.photo=await shrink(f);drawShot()}catch{$("#pMsg").textContent="この写真は読めませんでした（HEICはJPEGにしてください）。"}});
+function drawShot(){$("#shotTxt").innerHTML=cur.photo?`<img src="${cur.photo}" alt="">`:`<b>📷</b>思い出の写真を撮ろう`}
+
+/* ---------- 声 ---------- */
+let micT=null,micBase="";
+function setMic(on){document.querySelectorAll(".mic").forEach(b=>{const a=on&&b.dataset.t===micT;b.setAttribute("aria-pressed",a);b.textContent=a?"■":"🎤"})}
+document.addEventListener("click",e=>{const b=e.target.closest(".mic");if(!b||!DC)return;
+ if(b.getAttribute("aria-pressed")==="true"){DC.stop();return}
+ micT=b.dataset.t;micBase=$("#"+micT).value;DC.start().catch(err=>{if(err&&err.code==="not_granted")document.querySelectorAll(".mic").forEach(x=>x.hidden=true)})});
+
+/* ---------- 画面 ---------- */
+function newPerson(){
+ cur={photo:"",name:"",q1:"",q2:"",q3:"",cands:[]};$("#pName").value=$("#pQ1").value=$("#pQ2").value=$("#pQ3").value="";$("#pMsg").textContent="";drawShot();
+ $("#pHead").textContent=NTH[P.members.length]||`${P.members.length+1}人め`;$("#bToAlbum").hidden=!P.members.length;show("vPerson");
+}
+$("#bStart").addEventListener("click",()=>{P={id:"al_"+Date.now().toString(36),title:$("#pTitle").value.trim().slice(0,40)||"今日の飲み会",at:Date.now(),members:[]};newPerson()});
+$("#bToAlbum").addEventListener("click",()=>drawAlbum());
+$("#bNext").addEventListener("click",newPerson);
+$("#bHome").addEventListener("click",()=>{P=null;$("#pTitle").value="";show("vHome")});
+$("#bBack").addEventListener("click",()=>show("vPerson"));
+
+/* ---------- AI ---------- */
+/* 話の言葉と、単語のタグ・意味の重なりで選ぶ（AIなし） */
+const sm=m=>String(m).replace(/（.*?）|\(.*?\)/g,"");
+function hit(w,txt){let best="",sc=0;const tags=w.t||[],means=sm(w.m).split(/[・、]/).filter(x=>x&&x.length<=6);
+ for(const t of [...tags,...means]){if(txt.includes(t)){if(t.length*3>sc){sc=t.length*3;best=t}}}
+ if(!sc)for(const t of tags){if(t.length<3)continue;for(let i=0;i+3<=t.length;i++){if(txt.includes(t.slice(i,i+3))){sc=2;best=t;break}}if(sc)break}
+ return{sc,best}}
+function fallback(txt){
+ const taken=new Set(P.members.map(x=>x.kana));
+ const rn=KNOUN.map(n=>({n,...hit(n,txt),r:Math.random()})).sort((a,b)=>(b.sc+b.r)-(a.sc+a.r));
+ const ra=KADJ.map(a=>({a,...hit(a,txt),r:Math.random()})).sort((x,y)=>(y.sc+y.r)-(x.sc+x.r));
+ const out=[];let ai=0;
+ for(const x of rn){if(out.length>=3)break;const a=x.n.noAdj?null:ra[ai++%6];const b=build(a?a.a.id:null,x.n);if(taken.has(b.kana)||out.some(o=>o.kana===b.kana))continue;
+  const why=x.best?`「${x.best}」っぽいから${sm(x.n.m)}。`:`なんとなく${sm(x.n.m)}っぽい。`;const why2=a&&a.best?`しかも「${a.best}」。`:"";
+  out.push(Object.assign(b,{reason:why+why2}))}
+ return out}
+async function gen(){
+ const m=$("#kMsg"),pm=$("#pMsg");
+ cur.cands=fallback(cur.q1+" "+cur.q2+" "+cur.q3);return true;
+ const dict={adjectives:KADJ.map(({id,m})=>({id,meaning:m})),nouns:KNOUN.map(({id,m,noAdj})=>({id,meaning:m,adjective_ok:!noAdj}))};
+ const taken=P.members.map(x=>x.kana).join("、")||"なし";
+ const prompt0=`飲み会の席で、友だちがある人（呼び名：${cur.name}）について話しました。その人にアイヌ語のあだ名を3つつけてください。
+この人といえば：${cur.q1||"（なし）"}
+この人の癖：${cur.q2||"（なし）"}
+最近のやらかし：${cur.q3||"（なし）"}
+
+ルール：
+・必ず下の単語帳のidだけを使い、新しい単語を作らない。形は「形容詞+名詞」か「名詞だけ」。adjective_okがfalseの名詞には形容詞をつけない。
+・飲み会らしく、ちょっといじる感じにする。癖ややらかしを単語の意味にかけて、みんながツッコミたくなるような、ちょっと皮肉の効いた案を少なくとも2つ入れる。仲のいい友だち同士の軽いいじりの範囲で、本人も笑えるものにする。
+・いじってよいのは、話に出てきた行動・癖・やらかしだけ。顔・体型・見た目・年齢・性別・出身・お金の事情・病気には触れない。本気で傷つける悪口にはしない。アイヌ語やアイヌ文化そのものを笑いものにしない。
+・今日すでについたあだ名（${taken}）とはかぶらせない。互いに違う3案。
+・reasonは、話の中の言葉を「」で一つ引いて、なぜこの単語かを30〜50字で。飲み会で読み上げたら笑いが起きるような、ツッコミ口調のくだけた言葉で。
+
+単語帳: ${JSON.stringify(dict)}
+
+JSONのみで答える: {"nicknames":[{"adj":"idまたはnull","noun":"id","reason":"..."}]}`;
+ try{
+  const r=await sample.json(prompt,{modelTier:"default"});
+  const list=(r&&r.nicknames||[]).filter(x=>N[x.noun]&&!BAN.has(x.noun)&&(x.adj==null||(A[x.adj]&&!BAN.has(x.adj)))).map(x=>Object.assign(build(x.adj,N[x.noun]),{reason:String(x.reason||"").slice(0,120)})).slice(0,3);
+  if(!list.length)throw 0;cur.cands=list;return true;
+ }catch(e){const t=e&&e.code==="rate_limited"?"AIが混み合っています。少し待ってもう一度。":"うまくつけられませんでした。もう一度押してください。";m.textContent=pm.textContent=t;return false}
+}
+function drawPick(){
+ $("#kHead").textContent=`${cur.name}のあだ名、どれにする？`;$("#kMsg").textContent="";
+ $("#cands").innerHTML=cur.cands.map((c,i)=>`<button class="cand" type="button" data-i="${i}"><b>${esc(c.kana)}</b><span class="pp">${c.parts.map(p=>esc(p.k)+"＝"+esc(p.m)).join("　＋　")}</span><span>${esc(c.reason)}</span></button>`).join("");
+ show("vPick");
+}
+$("#bGen").addEventListener("click",async e=>{
+ cur.name=$("#pName").value.trim().slice(0,20);cur.q1=$("#pQ1").value.trim().slice(0,300);cur.q2=$("#pQ2").value.trim().slice(0,300);cur.q3=$("#pQ3").value.trim().slice(0,300);
+ if(DC)DC.stop();
+ if(!cur.name){$("#pMsg").textContent="呼び名を入れてください。";return}
+ if(!cur.q1&&!cur.q2&&!cur.q3){$("#pMsg").textContent="どれか1つは答えてください。";return}
+ const b=e.currentTarget;b.disabled=true;$("#pMsg").textContent="アイヌ語の単語帳をめくってます…🍺";
+ const ok=await gen();b.disabled=false;if(ok){$("#pMsg").textContent="";drawPick()}
+});
+$("#bRegen").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;$("#kMsg").textContent="つけ直しています…";if(await gen())drawPick();b.disabled=false});
+$("#cands").addEventListener("click",async e=>{const c=e.target.closest(".cand");if(!c)return;
+ const x=cur.cands[+c.dataset.i];P.members.push({name:cur.name,kana:x.kana,rom:x.rom,mean:x.mean,parts:x.parts,reason:x.reason,photo:cur.photo});
+ drawAlbum();await saveAlbum();
+});
+
+/* ---------- アルバム ---------- */
+function wordsOf(ms){const out=[];ms.forEach(m=>(m.parts||[]).forEach(p=>{if(!out.some(o=>o.k===p.k))out.push(p)}));return out}
+function cardHTML(m){const ph=okImg(m.photo)?`<img src="${m.photo}" alt="">`:`<div class="noimg"></div>`;
+ return`<article class="card">${ph}<div class="in"><div class="who">${esc(m.name)}</div><div class="nk">${esc(m.kana)}</div><div class="pp">${(m.parts||[]).map(p=>esc(p.k)+"＝"+esc(p.m)).join("＋")}</div><div class="rs">${esc(m.reason)}</div></div></article>`}
+function drawAlbum(){
+ $("#aTitle").textContent=P.title;$("#aDate").textContent=`${fmt(P.at)}・${P.members.length}人`;
+ $("#grid").innerHTML=P.members.map(cardHTML).join("")||`<p class="msg">まだだれもいません。</p>`;
+ const W=wordsOf(P.members);
+ $("#aWords").innerHTML=W.length?`<h2 style="margin-top:28px;font-size:20px">今日のアイヌ語</h2><div class="words">${W.map(w=>`<span><b>${esc(w.k)}</b>${esc(w.m)}</span>`).join("")}</div>`:"";
+ $("#bNext").hidden=!!P.readonly;$("#bImg").hidden=!P.members.length;$("#aMsg").textContent="";show("vAlbum");
+}
+
+/* 保存：この端末のブラウザ（localStorage）だけに置く */
+const KEY="ikor-albums-v1";
+function readAll(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch{return[]}}
+function smallPhoto(u){return new Promise(ok=>{if(!okImg(u))return ok("");const i=new Image();i.onload=()=>{const c=document.createElement("canvas"),o=Math.min(480,i.width);c.width=c.height=o;c.getContext("2d").drawImage(i,0,0,o,o);ok(c.toDataURL("image/jpeg",.7))};i.onerror=()=>ok("");i.src=u})}
+async function saveAlbum(){
+ if(!P)return;
+ try{const all=readAll().filter(a=>a.id!==P.id);const ms=[];for(const m of P.members)ms.push(Object.assign({},m,{photo:await smallPhoto(m.photo)}));
+  all.push({id:P.id,title:P.title,at:P.at,members:ms});
+  try{localStorage.setItem(KEY,JSON.stringify(all))}catch{all[all.length-1].members.forEach(m=>m.photo="");localStorage.setItem(KEY,JSON.stringify(all));$("#aMsg").textContent="容量がいっぱいなので、写真なしで保存しました。"}
+  PAST=all;drawPast();
+ }catch{$("#aMsg").textContent="この端末には保存できませんでした。"}
+}
+async function openPast(id){
+ const a=PAST.find(x=>x.id===id);if(!a)return;
+ P={id:a.id,title:a.title,at:a.at,members:(a.members||[]).map(m=>Object.assign({},m))};drawAlbum();
+}
+$("#past").addEventListener("click",e=>{const b=e.target.closest(".pa");if(b)openPast(b.dataset.id)});
+function drawPast(){$("#pastBox").hidden=!PAST.length;
+ $("#past").innerHTML=[...PAST].sort((a,b)=>(b.at||0)-(a.at||0)).map(a=>`<button class="pa" type="button" data-id="${esc(a.id)}"><span>${esc(a.title)}<br><small>${fmt(a.at)}</small></span><small>${(a.members||[]).length}人</small></button>`).join("")}
+
+/* 画像で保存（グループLINE用） */
+function loadImg(u){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u})}
+function wrapText(ctx,t,x,y,w,lh,max){let line="",n=0;for(const ch of t){if(ctx.measureText(line+ch).width>w){ctx.fillText(line,x,y+n*lh);line=ch;if(++n>=max-1){ctx.fillText(line+"…",x,y+n*lh);return}}else line+=ch}if(line)ctx.fillText(line,x,y+n*lh)}
+async function makeImage(){
+ try{await document.fonts.ready}catch{}
+ const ms=P.members,cols=ms.length<=1?1:2,W=1080,pad=48,gap=28,cw=(W-pad*2-gap*(cols-1))/cols,ph=cw,ch=ph+250,rows=Math.ceil(ms.length/cols);
+ const H=pad+150+rows*(ch+gap)+90,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+ x.fillStyle="#1c110b";x.fillRect(0,0,W,H);const gl=x.createRadialGradient(W/2,0,0,W/2,0,W*.8);gl.addColorStop(0,"rgba(226,69,43,.35)");gl.addColorStop(1,"rgba(226,69,43,0)");x.fillStyle=gl;x.fillRect(0,0,W,H);
+ x.fillStyle="#f4b63f";x.font='400 56px "Dela Gothic One",sans-serif';x.fillText(P.title,pad,pad+56);
+ x.fillStyle="#d6bfa0";x.font='700 26px "Zen Maru Gothic",sans-serif';x.fillText(`${fmt(P.at)}　アイヌ語のあだ名`,pad,pad+104);
+ for(let i=0;i<ms.length;i++){const m=ms[i],cx=pad+(i%cols)*(cw+gap),cy=pad+150+Math.floor(i/cols)*(ch+gap);
+  x.fillStyle="#fff4de";x.beginPath();x.roundRect(cx,cy,cw,ch,10);x.fill();
+  x.save();x.beginPath();x.rect(cx+14,cy+14,cw-28,ph-28);x.clip();
+  const im=okImg(m.photo)?await loadImg(m.photo):null;if(im)x.drawImage(im,cx+14,cy+14,cw-28,ph-28);else{x.fillStyle="#e8dcc4";x.fillRect(cx+14,cy+14,cw-28,ph-28)}x.restore();
+  x.fillStyle="#8a5a2c";x.font='700 24px "Zen Maru Gothic",sans-serif';x.fillText(m.name,cx+24,cy+ph+30);
+  x.fillStyle="#b1301c";x.font=`400 ${cols===1?64:48}px "Yusei Magic",sans-serif`;x.fillText(m.kana,cx+24,cy+ph+(cols===1?100:88));
+  x.fillStyle="#8a5a2c";x.font='700 24px "Zen Maru Gothic",sans-serif';wrapText(x,(m.parts||[]).map(p=>p.k+"＝"+p.m).join("＋"),cx+24,cy+ph+136,cw-48,32,1);
+  x.fillStyle="#2b1d14";x.font='500 22px "Zen Maru Gothic",sans-serif';wrapText(x,m.reason||"",cx+24,cy+ph+178,cw-48,30,2)}
+ x.fillStyle="#9c8468";x.font='500 20px "Zen Maru Gothic",sans-serif';x.fillText("イコロ ｜ 石狩川 単語リスト（アイヌ文化振興・研究推進機構）の言葉から",pad,H-40);
+ return new Promise(ok=>c.toBlob(ok,"image/png"));
+}
+$("#bImg").addEventListener("click",async e=>{const b=e.currentTarget;b.disabled=true;$("#aMsg").textContent="画像を作っています…";
+ try{const blob=await makeImage(),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`${P.title.replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"イコロ"} アイヌ語のあだ名.png`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);$("#aMsg").textContent="保存しました。"}
+ catch(err){$("#aMsg").textContent=err&&err.code==="declined"?"":err&&err.code==="host_unavailable"?"ブラウザで開くと保存できます。":"保存できませんでした。"}
+ b.disabled=false});
+
+/* ---------- 起動 ---------- */
+(()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
+ let rec=null;
+ DC={start(){return new Promise((ok,ng)=>{try{rec=new SR();rec.lang="ja-JP";rec.interimResults=true;rec.continuous=true;
+   rec.onresult=e=>{let fin="",tmp="";for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;e.results[i].isFinal?fin+=t:tmp+=t}
+    const el=micT&&$("#"+micT);if(fin){micBase+=fin}if(el)el.value=micBase+tmp};
+   rec.onend=()=>setMic(false);rec.onerror=ev=>{setMic(false);if(ev.error==="not-allowed")ng({code:"not_granted"})};rec.start();setMic(true);ok()}catch(err){ng(err)}})},
+  stop(){try{rec&&rec.stop()}catch{}setMic(false)}};
+ document.querySelectorAll(".mic").forEach(b=>b.hidden=false)})();
+PAST=readAll();drawPast();
+}
+</script>
+</body>
+</html>
