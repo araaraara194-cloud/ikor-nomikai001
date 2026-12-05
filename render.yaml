@@ -3,4 +3,4 @@ services:
     name: ikor-nomikai
     runtime: static
     buildCommand: ""
-    staticPublishPath: .
+    staticPublishPath: ikor-site
